@@ -36,7 +36,8 @@ public class SeguridadConfig {
                 .anyRequest().hasAuthority("SCOPE_admin"))
             .oauth2ResourceServer(c->c.jwt(j->{})).build();
     }
-    @Bean CorsConfigurationSource cors(@Value("${biofer.cors-origins:http://localhost:4200}") String origenes) {
+    @Bean CorsConfigurationSource corsConfigurationSource(
+        @Value("${biofer.cors-origins:http://localhost:4200}") String origenes) {
         var config=new CorsConfiguration(); config.setAllowedOrigins(Arrays.asList(origenes.split(",")));
         config.setAllowedMethods(List.of("GET","POST","PUT","DELETE","PATCH","OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization","Content-Type","Idempotency-Key"));
