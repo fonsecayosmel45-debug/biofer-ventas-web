@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom, catchError, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -32,7 +33,21 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const login = request.url.endsWith('/auth/login');
   const api = request.url.startsWith('/api/');
   const token = auth.token();
-  return next(api && token && !login ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request).pipe(
+  let outgoing = request;
+
+  if (api && environment.apiOrigin) {
+    outgoing = outgoing.clone({
+      url: `${environment.apiOrigin}${request.url}`
+    });
+  }
+
+  if (api && token && !login) {
+    outgoing = outgoing.clone({
+      setHeaders: { Authorization: `Bearer ${token}` }
+    });
+  }
+
+  return next(outgoing).pipe(
     catchError(error => {
       if (api && !login && error.status === 401) auth.logout();
       return throwError(() => error);

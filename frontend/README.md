@@ -77,7 +77,19 @@ Puedes comprobar la compilación sin iniciar el servidor con:
 npm run build
 ```
 
-El resultado queda en `dist/frontend/browser`. Para publicarlo se necesita configurar el servidor web para devolver `index.html` en rutas Angular y reenviar `/api` al backend. El proxy de desarrollo de Angular no se incluye en el resultado de producción.
+El resultado queda en `dist/frontend/browser`. En desarrollo, `src/environments/environment.ts` conserva las rutas `/api` y el proxy local. En producción, Angular reemplaza ese archivo por `src/environments/production.ts`, cuya dirección es `https://biofer-backend.onrender.com`. El interceptor aplica la dirección a las peticiones de API y conserva los encabezados de autenticación e idempotencia. El proxy de desarrollo no se incluye en producción.
+
+### Publicación en Render
+
+- Static Site conectado al mismo repositorio, rama `main`, proyecto BIOFER / Production.
+- Root Directory: `frontend`.
+- Build Command: `npm ci && npm run build -- --configuration production`.
+- Publish Directory: `dist/frontend/browser`.
+- Variable de compilación: `NODE_VERSION=24`. No colocar secretos del backend en Angular.
+- Después de crear el sitio, agregar en Redirects/Rewrites la regla Source `/*`, Destination `/index.html`, Action `Rewrite` para las rutas Angular.
+- En el servicio del backend, configurar `BIOFER_CORS_ORIGINS` con el origen HTTPS exacto asignado al frontend, sin barra final ni rutas. Para conservar también el desarrollo local, separar los orígenes con coma: `http://localhost:4200,https://DOMINIO-REAL-DEL-FRONTEND`. Sustituir el marcador por el dominio publicado y guardar los cambios para que Render los aplique.
+
+El usuario ejecuta la compilación y los comandos de Git. Tras publicar, comprobar login, consultas, registros y recarga de una ruta interna. La base de Render es independiente de la base local; sus datos no se transfieren mediante Git.
 
 La interfaz cubre el flujo principal para la presentación. La administración de tarifas referenciales sigue disponible en el backend/Postman y no tiene pantalla propia en esta versión.
 
