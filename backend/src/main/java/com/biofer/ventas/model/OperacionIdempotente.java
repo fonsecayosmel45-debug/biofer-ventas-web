@@ -16,7 +16,8 @@ public class OperacionIdempotente extends RegistroAuditable {
     private String operacion;
     @Column(length = 64)
     private String huella;
-    @Lob
+    // Texto JSON: evitar el almacenamiento OID de los LOB de PostgreSQL.
+    @Column(columnDefinition = "text")
     private String respuesta;
 
     public Long getId() { return id; }

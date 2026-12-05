@@ -23,7 +23,7 @@ Los filtros usan los datos completos que devuelve la API paginada. Las fechas se
 
 ## Ejecutar tú mismo
 
-Mantén MySQL y el backend encendidos. En otra terminal de VS Code:
+Mantén PostgreSQL y el backend encendidos. En otra terminal de VS Code:
 
 ```powershell
 cd "D:\Nueva carpeta (2)\biofer-ventas-web-main\frontend"
@@ -31,7 +31,7 @@ npm install
 npm start
 ```
 
-Abre `http://localhost:4200`. El proxy de Angular envía `/api/**` a `http://localhost:8080`. No cambies la URL del frontend al puerto MySQL 3307: ese puerto es exclusivamente para la base de datos.
+Abre `http://localhost:4200`. El proxy de Angular envía `/api/**` a `http://localhost:8080`. No cambies la URL del frontend al puerto PostgreSQL 5432: ese puerto es exclusivamente para la base de datos.
 
 Inicia sesión con `BIOFER_ADMIN_USER` y la contraseña actual del administrador. La contraseña inicial figura en `BIOFER_ADMIN_PASSWORD` del `.env` de la raíz. Las claves no se copian al código Angular. La sesión se guarda en `sessionStorage`; al vencer el token se solicita ingresar de nuevo.
 

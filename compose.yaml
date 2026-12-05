@@ -1,36 +1,38 @@
 services:
-  mysql:
-    image: mysql:8.4
+  postgres:
+    image: postgres:17
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-biofer_ventas_db}
+      POSTGRES_USER: ${DB_USER:-biofer_app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
       timeout: 5s
       retries: 20
+      start_period: 10s
     restart: unless-stopped
   backend:
     profiles: ["app"]
     build: ./backend
     env_file: .env
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_SSL_MODE: disable
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-biofer_ventas_db}?sslmode=disable
       BIOFER_ARCHIVOS: /app/archivos
     ports:
       - "8080:8080"
     volumes:
       - documentos:/app/archivos
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
 volumes:
-  mysql_data:
+  postgres_data:
   documentos:

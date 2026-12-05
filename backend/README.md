@@ -18,12 +18,12 @@ Abre Docker Desktop y espera a que el motor esté listo. En PowerShell:
 
 ```powershell
 cd "D:\Nueva carpeta (2)\biofer-ventas-web-main"
-docker compose up -d mysql
+docker compose up -d --wait --wait-timeout 180 postgres
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-La instalación MySQL de Windows ya utiliza 3306. Por eso `.env` publica el MySQL Docker de BIOFER en `localhost:3307` (`MYSQL_PORT=3307`); dentro de Docker se mantiene 3306. No es necesario crear el contenedor manualmente: `docker compose up -d mysql` lo crea y descarga la imagen si falta. El volumen de Compose no importa automáticamente datos de Codespaces.
+PostgreSQL 17 se publica en `localhost:5432` (`DB_PORT=5432`). Compose descarga la imagen y crea el contenedor y el volumen `postgres_data` si faltan. Se empieza con una base nueva: no se copian los datos de MySQL ni se elimina su volumen anterior. La [guía de PostgreSQL](docs/POSTGRESQL.md) explica conexión, verificación y configuración posterior de Render.
 
 El archivo `.env` local contiene la conexión proporcionada, el usuario administrador y un secreto JWT aleatorio. Está ignorado por Git. `.env.example` sirve como plantilla para otra instalación. En el primer arranque se crean solo el administrador y un registro técnico de concurrencia, si faltan. No se cargan productos, pedidos ni pagos de ejemplo. Hibernate añade las tablas y columnas con `ddl-auto=update`; haz una copia de una base existente antes de aplicar cambios de estructura.
 
@@ -191,7 +191,7 @@ Si una devolución abarca deuda y parte pagada, divídela por tratamiento. La mi
 
 Los registros antiguos sin auditoría conservan campos nulos hasta una modificación. Los módulos nuevos exponen sus campos de auditoría. Las alertas son consultas; no envían correos ni mensajes externos.
 
-## Pruebas sin llenar MySQL
+## Pruebas sin llenar PostgreSQL
 
 ```powershell
 # Desde backend/:
@@ -200,16 +200,16 @@ Los registros antiguos sin auditoría conservan campos nulos hasta una modificac
 py -3 scripts/verificar_backend.py
 ```
 
-Las pruebas usan `application-test.properties`, H2 en memoria y un puerto HTTP aleatorio. No llaman a Codespaces ni usan MySQL. La opción Python recopila pruebas y errores en `backend/.local/verificacion/resultado.json`, con el log de Maven al lado. El JAR queda en `backend/target`. Los archivos adjuntos locales se guardan en `backend/.local/archivos` al iniciar desde `backend/`; Docker utiliza su volumen de documentos.
+Las pruebas usan `application-test.properties`, H2 en memoria y un puerto HTTP aleatorio. No llaman a Codespaces ni usan PostgreSQL; H2 utiliza el modo de compatibilidad PostgreSQL. La opción Python recopila pruebas y errores en `backend/.local/verificacion/resultado.json`, con el log de Maven al lado. El JAR queda en `backend/target`. Los archivos adjuntos locales se guardan en `backend/.local/archivos` al iniciar desde `backend/`; Docker utiliza su volumen de documentos.
 
 Se verifican FIFO, faltantes, despachos parciales, rollback, contado, crédito y excepciones, precios congelados, bonificaciones, monedas separadas, pagos/reversión, devoluciones, saldo/reembolso, PDF, transferencias, idempotencia, autenticación y concurrencia.
 
 ## Alcance técnico
 
-Java 17, Spring Boot 4.1.2, Maven, MVC, Validation, JPA/Hibernate, MySQL, Spring Security JWT, OpenAPI/Swagger y PDFBox. Docker Compose sirve para MySQL y opcionalmente el backend. No se utiliza Dev Container.
+Java 17, Spring Boot 4.1.2, Maven, MVC, Validation, JPA/Hibernate, PostgreSQL, Spring Security JWT, OpenAPI/Swagger y PDFBox. Docker Compose sirve para PostgreSQL y opcionalmente el backend. No se utiliza Dev Container.
 
 Las operaciones de ventas se serializan mediante bloqueo de fila en la base y transacciones. Las presentaciones tienen bloqueo de escritura y versión. Es una solución para Administración con volumen académico; algunos reportes agregan datos en memoria y pueden optimizarse al crecer.
 
-Las pruebas H2 no sustituyen comprobar MySQL y construir las imágenes cuando el motor Docker esté disponible. Quedan fuera del alcance acordado: frontend, emisión SUNAT, varios almacenes, lotes y regalos ajenos al catálogo.
+Las pruebas H2 no sustituyen comprobar PostgreSQL y construir las imágenes cuando el motor Docker esté disponible. Quedan fuera del alcance del backend: emisión SUNAT, varios almacenes, lotes y regalos ajenos al catálogo. La interfaz Angular está en `frontend/`.
 
-Esta descarga ZIP no contiene `.git`: los cambios son locales y todavía no se han subido a GitHub. La copia anterior y los auxiliares retirados de la raíz se conservaron fuera del proyecto, en `D:\Nueva carpeta (2)\Respaldo BIOFER organizacion`.
+La configuración local `.env` no se sube a GitHub. En otra máquina hay que crearla a partir de `.env.example`; Render recibe estos valores como variables de entorno del servicio.

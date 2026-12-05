@@ -8,10 +8,12 @@ Sistema académico de ventas, inventario y cuentas corrientes.
 - `compose.yaml`: servicios Docker.
 - `.gitignore`: archivos que no se suben a Git.
 
+La base de datos es **PostgreSQL 17**. La adaptación utiliza una base nueva; no importa los datos anteriores de MySQL. En otra máquina copia `.env.example` a `.env` y configura las claves antes de arrancar.
+
 Desde esta carpeta, con Docker Desktop encendido:
 
 ```powershell
-docker compose up -d mysql
+docker compose up -d --wait --wait-timeout 180 postgres
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
@@ -27,8 +29,10 @@ Para abrir la interfaz, en otra terminal:
 
 ```powershell
 cd "D:\Nueva carpeta (2)\biofer-ventas-web-main\frontend"
-npm install
-npm start
+npm.cmd ci
+npm.cmd start
 ```
 
 Interfaz: http://localhost:4200. Consulta la [guía del frontend](frontend/README.md).
+
+La [guía de PostgreSQL y Render](backend/docs/POSTGRESQL.md) explica las variables de conexión y las verificaciones. En Render, el backend Java utiliza `backend/Dockerfile` y la base de datos se crea como un servicio Render Postgres separado.

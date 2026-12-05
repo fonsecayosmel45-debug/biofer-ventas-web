@@ -1,4 +1,4 @@
-"""Compile and test using H2 only; no API data loads into MySQL.
+"""Compile and test using H2 only; no API data loads into PostgreSQL.
 From the project root: py -3 backend/scripts/verificar_backend.py
 """
 from pathlib import Path
@@ -23,7 +23,7 @@ def main():
         return 2
     log = output / "maven.log"
     started = time.time()
-    print("Verificando en H2 temporal. No se conecta a MySQL.", flush=True)
+    print("Verificando en H2 temporal. No se conecta a PostgreSQL.", flush=True)
     with log.open("w", encoding="utf-8") as file:
         try:
             result = subprocess.run([maven, "-B", "clean", "verify"], cwd=backend,
@@ -33,7 +33,7 @@ def main():
             return 130
     report = {"correcto": result.returncode == 0, "codigo_salida": result.returncode,
               "duracion_segundos": round(time.time() - started, 1), "base": "H2 temporal",
-              "mysql_utilizado": False, "pruebas": [], "log": str(log)}
+              "postgresql_utilizado": False, "pruebas": [], "log": str(log)}
     for path in sorted((backend / "target/surefire-reports").glob("TEST-*.xml")):
         for case in ET.parse(path).getroot().findall("testcase"):
             failure = case.find("failure")
